@@ -1,85 +1,69 @@
-# 📊 Pipeline ETL de E-commerce com Python e Pandas
+# ETL de E-commerce com Python e Pandas
 
-Este projeto implementa um pipeline completo de ETL (Extract, Transform, Load) para processar dados de vendas, clientes e produtos de um e-commerce. Desenvolvido em Python, utilizando a poderosa biblioteca Pandas, o pipeline é capaz de extrair dados brutos de arquivos CSV, limpá-los, padronizá-los, enriquecê-los e carregá-los em um formato limpo e unificado, pronto para análise e geração de insights.
+Projeto de portfólio em análise e engenharia de dados que implementa um pipeline ETL para vendas, clientes e produtos de e-commerce. O fluxo lê arquivos CSV, padroniza e enriquece os registros, junta as tabelas e grava uma base processada para análise.
 
-## ✨ Visão Geral do Projeto
+> **Base de exemplo:** os arquivos em `data/raw/` são uma massa pequena de demonstração, com inconsistências intencionais para exercitar limpeza e padronização.
 
-O objetivo principal deste pipeline é transformar dados desorganizados e inconsistentes em um conjunto de dados limpo e estruturado. Ele simula um cenário real onde as informações de vendas vêm em formatos variados e com erros, necessitando de um tratamento robusto antes de serem utilizadas para tomadas de decisão.
+## Problema
 
-## 🚀 Tecnologias Utilizadas
+Dados comerciais vindos de arquivos separados podem conter datas e números em formatos inconsistentes, valores ausentes, categorias divergentes e chaves sem correspondência. Antes de calcular indicadores, é necessário tratar essas questões e unir vendas, produtos e clientes de forma consistente.
 
-* **Python:** Linguagem de programação principal.
-* **Pandas:** Biblioteca essencial para manipulação e análise de dados.
-* **Ambiente Virtual (`venv`):** Para gerenciamento de dependências do projeto.
-* **CSV:** Formato dos arquivos de entrada e saída.
+## Solução
 
-## 📁 Estrutura do Projeto
+1. **Extração:** `src/extract.py` lê `vendas.csv`, `clientes.csv` e `produtos.csv` de `data/raw/`.
+2. **Transformação:** `src/transform.py` converte datas e valores, trata nulos e registros inválidos, padroniza nomes, cidades, estados e categorias, faz os merges por produto e cliente e calcula campos como valor total, custo, margem e componentes da data.
+3. **Resumos:** a transformação também prepara agregações por categoria, clientes e mês/ano para inspeção no console.
+4. **Carga:** `src/load.py` executa o pipeline completo e grava `data/processed/ecommerce_dados_processados.csv`.
 
-A organização do projeto segue uma estrutura modular e clara:
+## Tecnologias
 
+- Python
+- Pandas
+- NumPy
+- CSV
 
-## ⚙️ Como Executar o Pipeline
+## Estrutura do repositório
 
-Siga os passos abaixo para clonar o repositório, configurar o ambiente e executar o pipeline ETL completo:
+```text
+projeto_etl_ecommerce/
+├── data/
+│   ├── raw/
+│   │   ├── clientes.csv
+│   │   ├── produtos.csv
+│   │   └── vendas.csv
+│   └── processed/
+│       └── ecommerce_dados_processados.csv
+└── src/
+    ├── extract.py    # leitura dos CSVs brutos
+    ├── transform.py  # limpeza, padronização, merges e cálculos
+    └── load.py       # execução do pipeline e gravação do CSV final
+```
 
-1.  **Clone o Repositório:**
-    ```bash
-    git clone [https://github.com/Sharkduh/projeto_etl_ecommerce.git](https://github.com/Sharkduh/projeto_etl_ecommerce.git)
-    cd projeto_etl_ecommerce # Navegue para a pasta do projeto
-    ```
+## Como executar
 
-2.  **Crie e Ative o Ambiente Virtual:**
-    ```bash
-    python3 -m venv venv
-    source venv/bin/activate
-    ```
-    *Se você estiver usando um sistema Debian/Ubuntu e tiver problemas com `venv`, pode ser necessário instalar o pacote `python3-venv` ou `python3.11-venv`:*
-    ```bash
-    sudo apt update
-    sudo apt install python3.11-venv # Ou python3-venv, dependendo da sua versão do Python
-    ```
-    *Após a instalação do pacote, recrie e ative o ambiente virtual.*
+```bash
+git clone https://github.com/Sharkduh/projeto_etl_ecommerce.git
+cd projeto_etl_ecommerce
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+pip install pandas numpy
+python src/load.py
+```
 
-3.  **Instale as Dependências:**
-    ```bash
-    pip install pandas numpy
-    ```
-    *(`numpy` é uma dependência de `pandas` e também foi utilizada em `transform.py` para `np.nan`)*
+O comando deve ser executado a partir da raiz do repositório, pois os caminhos de entrada e saída são relativos a `data/raw` e `data/processed`.
 
-4.  **Execute o Pipeline ETL Completo:**
-    ```bash
-    python3 src/load.py
-    ```
-    Este comando executará sequencialmente as etapas de Extração, Transformação e Carga.
+## Saída
 
-## 📊 Resultados e Insights (Exemplos)
+Após a execução, o arquivo `data/processed/ecommerce_dados_processados.csv` contém a base unificada e tratada. O console também exibe resumos gerados durante a transformação.
 
-Após a execução bem-sucedida do pipeline, um arquivo `ecommerce_dados_processados.csv` será gerado na pasta `data/processed/` contendo os dados limpos, unificados e prontos para análise.
+## Aprendizados
 
-O console também exibirá mensagens de progresso e resumos importantes dos dados transformados, como:
+- Separação de um ETL em módulos de extração, transformação e carga.
+- Tratamento de datas, números, nulos e inconsistências textuais com Pandas.
+- Junção de tabelas fato e dimensão por chaves de produto e cliente.
+- Criação de campos derivados para análise temporal e financeira.
+- Geração de agregações simples para conferência dos dados transformados.
 
-### Exemplo do DataFrame Final Transformado (primeiras linhas):
+## Autor
 
-| ID_Venda | Data       | ID_Produto | Quantidade | Preco_Unitario | ... | Custo_Total_Venda | Margem_Lucro | Ano  | Mes | Dia |
-| -------- | ---------- | ---------- | ---------- | -------------- | --- | ----------------- | ------------ | ---- | --- | --- |
-| 1        | 2023-01-05 | P001       | 2          | 10.5           | ... | 1600.0            | -1579.0      | 2023 | 1   | 5   |
-| 3        | 2023-01-07 | P001       | 3          | 10.0           | ... | 2400.0            | -2370.0      | 2023 | 1   | 7   |
-| 7        | 2023-01-11 | P005       | 1          | 30.0           | ... | 400.0             | -370.0       | 2023 | 1   | 11  |
-| 9        | 2023-01-13 | P001       | 2          | 10.5           | ... | 1600.0            | -1579.0      | 2023 | 1   | 13  |
-| 11       | 2023-01-15 | P008       | 1          | 75.0           | ... | 100.0             | -25.0        | 2023 | 1   | 15  |
-
-
-## 🚀 Competências Demonstradas
-
-* **Engenharia de Dados (Data Engineering):** Design e implementação de um pipeline ETL de ponta a ponta.
-* **Manipulação e Limpeza de Dados (Data Wrangling/Data Cleansing):** Tratamento de inconsistências, nulos, e padronização de formatos.
-* **Programação em Python:** Desenvolvimento modular e eficiente de scripts para processamento de dados.
-* **Uso de Pandas:** Proficiência na utilização da biblioteca para transformações complexas, junções e agregações de DataFrames.
-* **Automação de Processos:** Criação de um fluxo de trabalho automatizado para processamento de dados.
-* **Controle de Versão (Git/GitHub):** Gerenciamento e colaboração de código-fonte.
-
-## 🤝 Contribuições
-
-Sinta-se à vontade para abrir issues ou pull requests caso tenha sugestões, melhorias ou queira reportar algum problema.
-
----
+Eduardo dos Santos Miranda — [LinkedIn](https://www.linkedin.com/in/eduardodossantosmiranda/) · [GitHub](https://github.com/Sharkduh)
